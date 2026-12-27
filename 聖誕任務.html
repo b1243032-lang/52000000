@@ -1,0 +1,98 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>聖誕任務</title>
+<meta name="claude:search" content="聖誕節城市尋寶小遊戲。一關一關看線索前進，還可以找出藏在夜空裡的小東西。適合兩個人用手機一起玩。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--sky:#1b2d4a;--skyink:#fdf6e9;--card:#fdf6e9;--ink:#2b2a33;--red:#a93444;--pine:#2f5d50;--gold:#e9b23f}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--sky:#0c1628;--card:#242b40;--ink:#f4ecdc;--pine:#3f7d69}}
+:root[data-theme=dark]{color-scheme:dark;--sky:#0c1628;--card:#242b40;--ink:#f4ecdc;--pine:#3f7d69}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%}
+body{background:var(--sky);color:var(--skyink);font:18px/1.7 'LXGW WenKai TC',serif;overflow-x:hidden}
+#app{position:relative;min-height:100vh;max-width:440px;margin:auto;padding:16px 20px 130px;text-align:center}
+#lights{display:flex;justify-content:center;gap:20px;border-top:2px solid var(--pine);margin-top:52px}
+#lights button{width:18px;height:26px;padding:0;margin:0;border-radius:40% 40% 50% 50%;background:#66708a}
+#lights button.on{background:var(--gold);box-shadow:0 0 16px var(--gold)}
+#card{background:var(--card);color:var(--ink);border-radius:120px 120px 18px 18px;padding:46px 22px 26px;margin-top:30px}
+h1{font-size:30px;line-height:1.5;margin:10px 0 20px}h2{margin:0 0 8px}
+button,.map{font:inherit;border:0;border-radius:30px;padding:10px 22px;margin:8px 4px;background:var(--pine);color:#fff;cursor:pointer;display:inline-block}
+.red{background:var(--red)}ul{list-style:'✦ ';text-align:left;padding-left:20px}
+.map{background:none;color:inherit;font-size:13px;opacity:.6}
+.hold{width:100%;background:var(--red) linear-gradient(#d28b12,#d28b12) left/0% 100% no-repeat;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.hold.h{background-size:100% 100%;transition:background-size 3s linear}
+input:not([type=checkbox]){font:inherit;width:100%;padding:10px;border-radius:12px;border:2px solid var(--pine);background:var(--card);color:var(--ink);text-align:center}label{display:block;text-align:left;margin:8px 0}input:checked+span{text-decoration:line-through;opacity:.6}
+.egg,#moon{position:absolute;background:none;padding:6px;margin:0;z-index:2}
+.egg{opacity:.4;font-size:17px}#moon{right:14px;top:6px;font-size:34px}
+#gift{position:absolute;left:14px;top:14px}
+#toast{position:fixed;left:20px;right:20px;bottom:calc(96px + env(safe-area-inset-bottom,0px));background:var(--gold);color:#2b2a33;border-radius:14px;padding:12px;display:none;z-index:9;white-space:pre-line}
+.fx{position:fixed;top:-30px;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(200deg)}}
+#road{position:fixed;left:0;right:0;bottom:0;height:calc(78px + env(safe-area-inset-bottom,0px));background:var(--sky);border-top:2px solid var(--pine);z-index:1}
+#road::after{content:'';position:absolute;left:0;right:0;bottom:calc(5px + env(safe-area-inset-bottom,0px));border-top:2px dashed var(--skyink);opacity:.5}
+#stops span{position:absolute;top:2px;font-size:15px}#bike{position:absolute;left:0;bottom:calc(6px + env(safe-area-inset-bottom,0px));height:46px;transition:left 2s;cursor:pointer}
+#card{position:relative;z-index:1}.peek{position:absolute;background:none;padding:0;margin:0;font-size:30px}
+#deco i{position:absolute;font-style:normal;font-size:9px;color:var(--gold);pointer-events:none;animation:tw 3s infinite}@keyframes tw{50%{opacity:.15}}
+#hug{display:none;position:absolute;left:50%;margin-left:-55px;bottom:calc(6px + env(safe-area-inset-bottom,0px));cursor:pointer}
+#road.end{height:calc(102px + env(safe-area-inset-bottom,0px))}#road.end #hug{display:block}#road.end #bike,#road.end #stops{display:none}
+#he{transform-box:fill-box;transform-origin:50% 100%}#heart{opacity:0}
+.kiss #he{animation:kiss 1.2s forwards}.kiss #heart{animation:pop .5s 1s forwards}
+@keyframes kiss{35%{transform:translateY(-16px)}70%,100%{transform:translate(8px,-6px) rotate(12deg)}}@keyframes pop{to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.kiss #he{animation-duration:.01s}.kiss #heart{animation-delay:0s}.fx{display:none}#deco i{animation:none}#bike{transition:none}}
+</style></head><body>
+<div id="app"><button id="moon" aria-label="月亮">🌙</button><div id="gift"></div><div id="lights"></div><div id="card"></div><div id="eggs"></div><div id="deco"></div></div>
+<div id="road"><div id="hug"><svg width="110" height="91" viewBox="0 0 80 66"><path d="M39 24q0-15 12-15t11 16v18H52z" fill="#6b452f"/><path d="M46 33h9l6 23H40z" fill="#f08aa0"/><path d="M46 56v8M55 56v8" stroke="#f6cfae" stroke-width="3"/><circle cx="50" cy="24" r="10" fill="#f6cfae"/><path d="M39 24q1-14 12-14t10 13q-9-1-13-8-2 7-9 9z" fill="#6b452f"/><path d="M45 26q2-2 4 0m5 0q2-2 4 0" fill="none" stroke="#333"/><circle cx="55" cy="30" r="2" fill="#f08aa0"/><g id="he"><rect x="21" y="34" width="19" height="23" rx="9" fill="#5c9c87"/><path d="M26 56v8M36 56v8" stroke="#8892a8" stroke-width="4"/><circle cx="31" cy="24" r="11" fill="#f6cfae"/><path d="M20 24a11 11 0 0 1 22 0z" fill="#e9b23f"/><path d="M26 28q2-2 4 0m5 0q2-2 4 0" fill="none" stroke="#333"/><path d="M34 40q10 6 21 0" fill="none" stroke="#5c9c87" stroke-width="5" stroke-linecap="round"/></g><path d="M47 42q-9 9-20 3" fill="none" stroke="#f6cfae" stroke-width="4" stroke-linecap="round"/><text id="heart" x="43" y="9" font-size="12" fill="#ff5a6e">♥</text></svg></div><div id="stops"></div><div id="bike" role="button" tabindex="0" aria-label="我們在哪裡"><svg width="66" height="46" viewBox="0 0 66 46"><path d="M17 11Q6 14 8 26l10-7z" fill="#6b452f"/><rect x="17" y="18" width="11" height="14" rx="5" fill="#f08aa0"/><rect x="27" y="17" width="16" height="16" rx="8" fill="#5c9c87"/><circle cx="22" cy="13" r="7" fill="#f6cfae"/><path d="M15 13a7 7 0 0 1 14 0z" fill="#f08aa0"/><circle cx="36" cy="11" r="8" fill="#f6cfae"/><path d="M28 11a8 8 0 0 1 16 0z" fill="#e9b23f"/><circle cx="25" cy="15" r="1"/><circle cx="40" cy="13" r="1"/><path d="M7 36q1-10 13-9h12l6 6h9l4-17h6l-3 3 5 18q-7-4-12 3H19q-4-9-12-4" fill="#d0475a"/><g fill="#222" stroke="#ccc" stroke-width="2"><circle cx="14" cy="39" r="6"/><circle cx="52" cy="39" r="6"/></g></svg></div></div>
+<div id="toast" role="status"></div>
+<script>
+const $=s=>document.querySelector(s);
+let st={i:0,max:0,found:[],clue:[0,0,0,0],at:{},role:''};
+try{Object.assign(st,JSON.parse(localStorage.getItem('xmas')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('xmas',JSON.stringify(st))}catch(e){}};
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',4000)}
+function fx(c,n){for(let k=0;k<n;k++){const e=document.createElement('span');e.className='fx';e.textContent=c;e.style.left=Math.random()*95+'vw';e.style.animationDuration=4+Math.random()*5+'s';e.style.animationDelay=Math.random()*2+'s';document.body.append(e);setTimeout(()=>e.remove(),12000)}}
+const M=[
+{t:'任務一：秘密基地',p:'第一站是個祕密，不准偷問。',c:['它 24 小時亮著燈，但不是便利商店。','裡面沒有任何店員，交易全靠「誠實」與手機掃碼。','你在這裡帶走的東西「有保存期限」，而且會隨著時間慢慢綻放。'],map:'25.0617205,121.5285928',r:'解鎖第一份禮物 💐<br>一起做一束花！<br>妳幫我挑一朵，我幫妳挑一朵。'},
+{t:'任務二：香味的盡頭',p:'肚子餓了嗎？寶藏聞得到。',c:['跨上機車往東騎，找一座叫「松山」的車站','旁邊有一間金光閃閃、住著媽祖的房子','跟著熱騰騰的香味走，熱鬧的地方就對了'],map:'25.0511,121.5775',r:'解鎖：饒河夜市 🏮',q:['廣東腸粉一人一口','幫對方挑一樣「妳一定喜歡」的小吃','一起去彩虹橋散步']},
+{t:'任務三：一起回家',p:'最後的寶藏在很遠的地方。',c:['從松山出發，往西騎向台北車站','找到台北轉運站，搭開往宜蘭的葛瑪蘭客運','靠窗的位子是妳的，我的肩膀也是'],r:''}];
+const E=[['🧦','4%','86%','襪子裡有一張紙條：今天妳很可愛'],['🦌','84%','78%','麋鹿偷偷說：有人為了今天準備很久'],['🍪','6%','93%','兌換券：撒嬌一次，不可拒絕'],['🔔','82%','90%','叮！兌換券：牽手不限時間'],['⭐','8%','92%','許個願吧，呂小胖負責實現']];
+function go(i){st.i=i;st.max=Math.max(st.max,i);save();render();scrollTo(0,0)}
+function gifts(){const n=st.found.length;$('#gift').innerHTML=n?`<button class="red">🎁 ${n}/5</button>`:'';if(n)$('#gift button').onclick=()=>toast(n<5?'還有小東西躲著，點上面的燈泡可以回去找':'給妳的祕密信：\n聖誕節是哪一天不重要，有妳在的那天就算。謝謝妳願意陪我再過一次。\n　　　　呂小胖')}
+function hold(b,f){let t;const off=()=>{clearTimeout(t);b.classList.remove('h')};b.onpointerdown=()=>{b.classList.add('h');t=setTimeout(f,3000)};b.onpointerup=b.onpointerleave=b.onpointercancel=off;b.oncontextmenu=e=>e.preventDefault();b.onkeydown=e=>{if(e.key==='Enter')f()}}
+const ADDR='10491臺北市中山區新生里新生北路二段141巷19號';
+function reveal(i,m,C,pre){fx(i===1?'💐':'🏮',30);C.innerHTML=`<p>${pre}</p><h2>${m.r}</h2>${(m.q||[]).map(x=>`<label><input type="checkbox"> <span>${x}</span></label>`).join('')}${i===2?'<h2>秘密詞對決</h2><div id="g"></div>':''}<button class="red" id="x">下一個任務</button>`;$('#x').onclick=()=>go(i+1);(st.ok=st.ok||{})[i]=1;save();game();road()}
+const Q=`<p><b>第一層：算出四個符號</b></p><ul><li>w：郵遞區號末兩碼（91）減門牌號碼（19），再除以這間店一天營業的小時數（24）</li><li>x：完整地址拿掉阿拉伯數字，剩下幾個中文字？（市、區、里、路、段、巷、號都算）</li><li>y：英文店名 DAISY ACADEMY，A=1、Z=26（E=5、J=10、O=15、T=20、Y=25），前 3 個字母的編號相加</li><li>z：店名裡出現 2 次以上的字母有幾種，加上地址裡出現 2 次以上的中文字有幾種</li><li>★＝x 減店名總字母數（不含空白），再減「新生北路＿段」的數字</li><li>◆＝郵遞區號 5 個數字相加，再減 z</li><li>▲＝y 減巷號三個數字的和，再減「新生北路＿段」的數字</li><li>●＝店名不重複的字母種數，再減 w</li></ul><p><b>第二層：密碼鎖</b><br>4 7 8 ★ → 0A0B<br>1 0 2 ● → 0A3B<br>0 ▲ 1 2 → 1A1B<br>▲ ◆ 8 ● → 0A2B<br>● 2 ▲ ◆ → 1A2B<br>▲ 1 ◆ 2 → 0A3B</p><p><small>A＝數字和位置都對，B＝數字對但位置錯。密碼是 0～9 裡 4 個不重複的數字。★◆▲● 只是遮住線索的替身，不一定在密碼裡。</small></p>`;
+const W=['好可愛','好燙','你決定','我飽了','好香喔','好貴','都可以','等一下'];
+function game(){const G=$('#g');if(!G)return;
+if(!W.includes(st.word)){st.word=W[Math.random()*W.length|0];save()}
+G.innerHTML=`<p>讓對方親口說出你的秘密詞就贏了，誰先達成誰獲勝！<br><small>不能給對方看，也不能直接叫對方唸。贏的人可以許一個願望。</small></p><button id="see">偷看我的秘密詞</button><button class="red" id="win">對方說了，我贏了！</button>`;
+$('#see').onclick=e=>{const b=e.target;b.textContent=b.textContent===st.word?'偷看我的秘密詞':st.word};
+$('#win').onclick=()=>{fx('🏆',30);G.innerHTML=`<h2>我贏了！🏆</h2><p>秘密詞是「${st.word}」。<br>快拿給對方看，願望想好了嗎？</p>`}}
+function quiz(i,m,C){
+if(i===2){C.innerHTML=`<h2>夜市門神考題</h2><p>入口旁那間金光閃閃的廟叫什麼名字？</p><input id="a" aria-label="答案"><button class="red" id="ok">回答</button>`;$('#ok').onclick=()=>/慈[祐佑]/.test($('#a').value)?reveal(i,m,C,'答對了！'):toast('抬頭看看招牌');return}
+C.innerHTML=`<h2>雙層誠實金庫</h2><p><small>${ADDR}</small></p><div style="text-align:left">${Q}</div><input id="a" inputmode="numeric" maxlength="4" aria-label="密碼"><button class="red" id="ok">開鎖</button><button class="map" id="t">卡住了</button>`;
+let h=0;
+$('#t').onclick=()=>toast(['先看 0A0B 那行，那 4 個數字全部劃掉','最後一位是 9','前兩碼是聖誕節那天，後兩碼是門牌'][h++%3]);
+$('#ok').onclick=()=>$('#a').value.trim()==='2519'?reveal(i,m,C,'金庫破解成功！密碼 2519 解析完畢——前兩碼 25 是 12/25 聖誕節（Y），後兩碼 19 是這間 19 號誠實花店（S）！推開門挑花吧！'):toast('密碼不對，再檢查一次線索')}
+function road(){$('#road').classList.toggle('end',st.i===4);$('#hug').classList.remove('kiss');$('#hug').onclick=()=>$('#bike').click();const i=st.i,ok=st.ok||{},p=(i-(i>0&&i<4&&!ok[i]?0.5:0))/4;
+$('#bike').style.left=`calc((100% - 66px) * ${p})`;
+$('#stops').innerHTML=['🎄','💐','🏮','🚌','🏠'].map((e,k)=>`<span style="left:calc(23px + (100% - 66px) * ${k/4})">${!k||ok[k]||st.max>k||st.max===4?e:'❓'}</span>`).join('')}
+for(let k=0;k<16;k++){const e=document.createElement('i');e.textContent='✦';e.style.cssText=`left:${Math.random()*94}%;top:${Math.random()*85}%;animation-delay:${Math.random()*3}s`;$('#deco').append(e)}
+[['⛄','left','38%','雪人：牽好手，不要走丟喔'],['🐧','right','54%','企鵝：騎車記得穿外套'],['🌲','left','70%','聖誕樹：我有看到你們在偷笑']].forEach(([c,s,t,m])=>{const b=document.createElement('button');b.className='peek';b.textContent=c;b.style[s]='0';b.style.top=t;b.onclick=()=>toast(m);$('#deco').append(b)});
+$('#bike').onclick=()=>{const k=st.max,a=st.at&&st.at[k];toast(k===0?'我們準備出發嚕，按「願意」發車！':k===1?(a?'我們在花店嚕 💐':'我們正在前往第一個目的地 🛵'):k===2?(a?'我們在饒河夜市嚕 🏮':'我們正在前往第二個目的地 🛵'):k===3?'我們正在回家的路上 🚌':'我們到宜蘭嚕 🏠')};
+$('#bike').onkeydown=e=>{if(e.key==='Enter')$('#bike').click()};
+function render(){
+const i=st.i,C=$('#card');
+$('#lights').innerHTML='';for(let k=0;k<5;k++){const b=document.createElement('button');b.ariaLabel='第'+(k+1)+'站';if(k<=st.max){b.className='on';b.onclick=()=>go(k)}$('#lights').append(b)}
+$('#eggs').innerHTML='';const g=E[i];if(!st.found.includes(i)){const b=document.createElement('button');b.className='egg';b.textContent=g[0];b.style.left=g[1];b.style.top=g[2];b.onclick=()=>{st.found.push(i);save();b.remove();gifts();toast(g[3])};$('#eggs').append(b)}
+gifts();road();
+if(i===0){C.innerHTML='<div id="tree" style="font-size:54px">🎄</div><h1>願意和<span id="fat">呂小胖</span><br>重過一次聖誕節嗎</h1><button class="red y">願意</button><button class="red y">願意</button>';
+C.querySelectorAll('.y').forEach(b=>b.onclick=()=>{fx('❤️',24);go(1)});
+$('#fat').onclick=()=>toast('幹嘛戳我肚子！');$('#tree').onclick=()=>fx('✨',15)}
+else if(i<4){const m=M[i-1],n=st.clue[i];C.innerHTML=`<h2>${m.t}</h2><p>${m.p}<br><small>🛵 線索給後座看，騎士專心騎車</small></p><ul>${m.c.slice(0,n).map(x=>'<li>'+x+'</li>').join('')}</ul>${n<m.c.length?'<button id="c">給我一個線索</button>':''}<button class="hold" id="h">${i<3?'到了！按住 3 秒開題目':'到宜蘭轉運站了，按住 3 秒'}</button>`;
+if($('#c'))$('#c').onclick=()=>{st.clue[i]++;save();render()};
+hold($('#h'),()=>{if(i===3){fx('❤️',30);return go(4)}st.at[i]=1;save();render()});
+if(st.at[i])(st.ok||{})[i]?reveal(i,m,C,''):quiz(i,m,C)}
+else{C.innerHTML='<h2>對不起又讓妳不開心了</h2><p>我很愛妳喔陳茜茜<br>妳愛我嗎<br>聖誕快樂</p><h3>評分表</h3><p>陳茜茜愛呂胖胖嗎</p><button class="red rate">喜歡</button><button class="red rate">超級喜歡</button><br><button class="map" id="z">重新開始</button>';
+C.querySelectorAll('.rate').forEach((b,k)=>b.onclick=()=>{fx(k?'💖':'❤️',k?60:25);toast(k?'呂胖胖開心到飛起來！':'收到！呂胖胖會努力升級成超級喜歡');const H=$('#hug');H.classList.remove('kiss');if(k){H.getBoundingClientRect();H.classList.add('kiss')}});$('#z').onclick=()=>{st={i:0,max:0,found:[],clue:[0,0,0,0],at:{},role:''};save();render()}}}
+let mo=0;$('#moon').onclick=()=>{if(++mo%3===0){fx('❄️',40);toast('妳發現了！為妳下一場雪')}else toast('月亮：再戳我看看')};
+fx('❄️',14);render();
+</script></body></html>
